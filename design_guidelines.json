@@ -1,0 +1,154 @@
+{
+  "project_info": {
+    "brand_name": "Titan Fitness Club",
+    "tagline": "Transform Your Body. Transform Your Life.",
+    "domain": "Fitness, Gym, Sports",
+    "theme": "Dark",
+    "archetype": "ARCHETYPE 2: THE PERFORMANCE PRO",
+    "vibe": "Elite Athleticism, Premium, Aggressive yet clean, High-visibility",
+    "contact": {
+      "phone": "+91 9060925236",
+      "email": "mrfauzan9060@gmail.com",
+      "location": "Andheri West, Mumbai"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Bebas Neue",
+      "body": "Manrope",
+      "install_instructions": "Add Google Fonts: '@import url(\"https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@300;400;500;600;700&display=swap\");' to index.css and configure tailwind.config.js."
+    },
+    "scale": {
+      "h1": "text-6xl sm:text-7xl lg:text-8xl tracking-tight uppercase",
+      "h2": "text-4xl sm:text-5xl lg:text-6xl tracking-tight uppercase",
+      "h3": "text-2xl sm:text-3xl uppercase tracking-wide",
+      "h4": "text-xl sm:text-2xl font-bold",
+      "body_lg": "text-lg sm:text-xl font-light",
+      "body_main": "text-base font-normal",
+      "labels": "text-sm uppercase tracking-[0.2em] font-bold"
+    },
+    "rules": [
+      "Use 'Bebas Neue' for all H1, H2, H3 and high-impact numbers.",
+      "Use 'Manrope' for all paragraphs, descriptions, and UI functional text.",
+      "Never center-align large blocks of text; left-align for tension.",
+      "Keep line-height tight (leading-none) on Bebas Neue headings.",
+      "Use tracking-[0.2em] for overlines and small category labels."
+    ]
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "primary": "#0A0A0A",
+        "secondary": "#111111",
+        "tertiary": "#1A1A1A"
+      },
+      "accent": {
+        "primary": "#E50914",
+        "hover": "#B9090B",
+        "glow": "rgba(229, 9, 20, 0.5)"
+      },
+      "text": {
+        "primary": "#FFFFFF",
+        "secondary": "#9CA3AF",
+        "muted": "#6B7280",
+        "inverse": "#0A0A0A"
+      },
+      "borders": {
+        "light": "rgba(255, 255, 255, 0.1)",
+        "accent": "rgba(229, 9, 20, 0.3)"
+      }
+    },
+    "rules": [
+      "No pure black backgrounds. Use #0A0A0A (Obsidian).",
+      "No full-screen gradients. Keep it matte and gritty.",
+      "Use the primary accent (#E50914) strictly for CTAs, active states, and critical highlights.",
+      "Do not use dark gray text on black backgrounds. Ensure APCA contrast compliance.",
+      "Hover states on buttons must shift to a darker hue of the active color."
+    ]
+  },
+  "layout": {
+    "spacing_system": "Generous Spacing: p-6, p-8, p-12, p-16, p-24, p-32",
+    "grid_strategy": "Mode A: The 'Tetris' Grid for main sections (Asymmetrical, overlapping). Use CSS Grid.",
+    "section_rules": [
+      "Hero: Min 90vh, Dark overlay (bg-black/60) over image/video. Dual CTAs.",
+      "Containers: max-w-7xl mx-auto px-4 sm:px-6 lg:px-8.",
+      "Borders: 1px solid rgba(255,255,255,0.1) on cards to define shape in the dark.",
+      "Asymmetry: Use empty columns (col-span-2) to create negative space."
+    ]
+  },
+  "ui_elements": {
+    "surfaces": {
+      "header": "Crystal Glass: backdrop-blur-xl bg-black/80 border-b border-white/10. Sticky z-50.",
+      "cards": "Flat background (#111111), sharp edges (rounded-none or max rounded-sm), subtle border border-white/5. Hover: border-white/20 + slight translate-y-1.",
+      "buttons_primary": "bg-red-600 text-white rounded-none font-bold uppercase tracking-widest px-8 py-4 hover:bg-red-700 transition-colors",
+      "buttons_secondary": "bg-transparent border-2 border-white text-white rounded-none font-bold uppercase tracking-widest px-8 py-4 hover:bg-white hover:text-black transition-colors"
+    },
+    "animations": {
+      "hover": "Fast transitions (duration-200).",
+      "scroll": "Staggered fade-up for lists and grids.",
+      "marquee": "Use react-fast-marquee for a 'Kinetic Texture' text running in background."
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5, size 24px default. Red accent for list bullets."
+    }
+  },
+  "components_needed": [
+    "Navbar (Sticky, Links, 'Join Now' Button)",
+    "Hero Section (Image Background, Big Headline, Dual CTAs)",
+    "Trust Bar (Logos, 4.9 Rating Badge, 5000+ Members stat)",
+    "About Section (Side-by-side, offset images, stats grid)",
+    "Services Grid (Bento layout, icons + titles)",
+    "Classes Carousel/Grid (Intense group fitness images)",
+    "Facilities Gallery (Dark equipment images)",
+    "Transformation Section (Before/After images)",
+    "Team Section (Grid of 10 trainers, real photos)",
+    "Testimonials Carousel (20+ reviews, use Shadcn Carousel)",
+    "Why Choose Us (List with large bold numbers)",
+    "Pricing (4 Tiers: Basic, Standard, Premium, Elite. Highlight Premium tier)",
+    "Free Assessment Lead Form (Shadcn Form)",
+    "FAQ Accordion (20 items, Shadcn Accordion)",
+    "Blog Preview (Latest 5 articles)",
+    "Contact & Map (Address, Email, Phone, Embedded map placeholder)",
+    "Floating Action Buttons (WhatsApp icon, bottom left)",
+    "AI Chatbot Widget (Bottom right floating, customized chat UI)",
+    "Footer (Large brand typography, dark contrast)"
+  ],
+  "media": {
+    "hero_backgrounds": [
+      { "url": "https://images.unsplash.com/photo-1637430308606-86576d8fef3c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwyfHxwcmVtaXVtJTIwZ3ltJTIwZmFjaWxpdHl8ZW58MHx8fHwxNzgyNzQxODU3fDA&ixlib=rb-4.1.0&q=85", "description": "Premium dark gym floor" },
+      { "url": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwxfHxwcmVtaXVtJTIwZ3ltJTIwZmFjaWxpdHl8ZW58MHx8fHwxNzgyNzQxODU3fDA&ixlib=rb-4.1.0&q=85", "description": "Woman in gym" }
+    ],
+    "facilities": [
+      { "url": "https://images.unsplash.com/photo-1674834727206-4bc272bfd8da?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwzfHxkYXJrJTIwZ3ltJTIwZXF1aXBtZW50fGVufDB8fHx8MTc4Mjc0MTg3MXww&ixlib=rb-4.1.0&q=85", "description": "Dark Gym Equipment" },
+      { "url": "https://images.pexels.com/photos/13863730/pexels-photo-13863730.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Weightlifting equipment" },
+      { "url": "https://images.pexels.com/photos/7690454/pexels-photo-7690454.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Dumbbell red lighting" }
+    ],
+    "classes": [
+      { "url": "https://images.unsplash.com/photo-1758875570600-8daf8d2f05f3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHw0fHxpbnRlbnNlJTIwZ3JvdXAlMjBmaXRuZXNzJTIwY2xhc3N8ZW58MHx8fHwxNzgyNzQxODU3fDA&ixlib=rb-4.1.0&q=85", "description": "Kettlebell swings group" },
+      { "url": "https://images.unsplash.com/photo-1761035190790-aa1a3472f7fc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwyfHxpbnRlbnNlJTIwZ3JvdXAlMjBmaXRuZXNzJTIwY2xhc3N8ZW58MHx8fHwxNzgyNzQxODU3fDA&ixlib=rb-4.1.0&q=85", "description": "Yoga studio" }
+    ],
+    "trainers": [
+      { "url": "https://images.pexels.com/photos/32695885/pexels-photo-32695885.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Male fitness coach" },
+      { "url": "https://images.pexels.com/photos/3912944/pexels-photo-3912944.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Male trainer neon lights" },
+      { "url": "https://images.unsplash.com/photo-1548690312-e3b507d8c110?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxmaXRuZXNzJTIwY29hY2glMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODI3NDE4NTd8MA&ixlib=rb-4.1.0&q=85", "description": "Female coach rope" },
+      { "url": "https://images.unsplash.com/photo-1578924608828-79a71150f711?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwyfHxmaXRuZXNzJTIwY29hY2glMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODI3NDE4NTd8MA&ixlib=rb-4.1.0&q=85", "description": "Exercising man" }
+    ],
+    "transformations": [
+      { "url": "https://images.unsplash.com/photo-1583500178495-4c7e93a56b3c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHw0fHxmaXRuZXNzJTIwdHJhbnNmb3JtYXRpb24lMjBiZWZvcmUlMjBhZnRlcnxlbnwwfHx8fDE3ODI2Mzc1ODN8MA&ixlib=rb-4.1.0&q=85", "description": "Transformation 1" },
+      { "url": "https://images.unsplash.com/photo-1608054604374-999be726cf9b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxmaXRuZXNzJTIwdHJhbnNmb3JtYXRpb24lMjBiZWZvcmUlMjBhZnRlcnxlbnwwfHx8fDE3ODI2Mzc1ODN8MA&ixlib=rb-4.1.0&q=85", "description": "Transformation 2" }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Do NOT use 'Inter' for headings. Enforce 'Bebas Neue' for headings and 'Manrope' for body text via Tailwind config.",
+    "Implement the 'Dark Theme' globally by default. Use pure #0A0A0A for the main page background.",
+    "Ensure all 18 sections requested by the user are implemented. This is a massive one-page marketing site.",
+    "Do not use default Shadcn rounded borders. Override border-radius to 'rounded-none' or 'rounded-sm' for a sharp, aggressive, premium feel.",
+    "The hero section needs a background image with a strict bg-black/60 overlay to ensure text readability.",
+    "Implement 'data-testid' for all interactive elements (buttons, form inputs, accordion triggers) as requested.",
+    "For the AI Chatbot Widget, build a custom fixed UI on the bottom right powered conceptually by Claude Sonnet 4.5.",
+    "Do NOT use placeholder images. Use only the provided URLs in the 'media' object.",
+    "Add 'Book Free Trial' CTAs frequently across the site as conversion points.",
+    "Build a custom floating WhatsApp button separate from the AI chatbot."
+  ]
+}

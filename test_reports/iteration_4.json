@@ -1,0 +1,30 @@
+{
+  "summary": "Iteration 4 EMERGENCY reveal-bug fix VERIFIED — 100% pass. Across all 9 public routes (/, /about, /services, /membership, /classes, /trainers, /success, /faq, /contact) every single .reveal element reaches .in-view with computed opacity===1. Verified via 4 independent test paths: (1) Hard-load each route directly + scroll to bottom — total .reveal counts {/, 20}, {/about, 6}, {/services, 6}, {/membership, 4}, {/classes, 4}, {/trainers, 2}, {/success, 5}, {/faq, 2}, {/contact, 4}, every one in-view, ZERO stuckHidden. (2) Fast SPA navigation stress (About→Services→Membership→Classes→Trainers→Success→FAQ→Contact with 250ms gaps) — landed on /contact and all 4 reveals in-view. (3) /classes deep-check: 10/10 class-card-* fully visible with opacity 1 + facilities below grid all in-view. (4) /contact deep-check: assessment-form AND contact-form both present, visible, interactable. Home page sections: section-services / section-testimonials / section-faq / section-assessment / section-contact all opacity=1 after scroll. Mobile viewport (390x844): /, /classes, /contact all show 100% reveals in-view, no permanent blank sections. Regression: Free Assessment form posts to /api/leads → 200 OK. Chatbot toggle opens the panel (verified visually in screenshot — Titan AI Assistant panel renders with quick replies + input). WhatsApp float still visible. No console errors, no pageerrors, no infinite loops detected from the pathname-dependent useEffect. Both safety layers (JS IO re-attach + CSS revealFallback @ 2s) confirmed effective.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_4.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Layout.useReveal correctly depends on [pathname] and cleans up both the IntersectionObserver and the 1.5s safety setTimeout — no leak risk.",
+    "CSS revealFallback animation runs for ALL .reveal elements even when JS is healthy (delayed 2s). Once JS adds .in-view the rule .reveal.in-view { animation: none; } cancels it. This is correct, but means every reveal element schedules an animation timer; for very heavy pages consider gating the fallback to a body class set on a JS timeout instead. Currently no perceptible perf cost (~20 elements max).",
+    "Minor: useReveal's inner setTimeout-cleanup is returned from inside requestAnimationFrame; if the route unmounts before the rAF fires, only the rAF is cancelled (no IO/timeout exist yet — safe). If rAF fires and the route unmounts, the returned cleanup is discarded because it's not exposed to React. In practice on this app this is harmless because Layout stays mounted across SPA routes, and a stale IO/timeout only briefly survives the next pathname re-run which immediately reinstalls them. No action needed but worth a comment.",
+    "prefers-reduced-motion override correctly disables all reveal animation/transition — good a11y."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend-only request)", "frontend": "100% (9 routes hard-load + SPA stress + mobile + form regression + chatbot toggle)"},
+  "test_credentials": "Not needed for this iteration (admin login regression not requested as core verification).",
+  "seed_data_creation": "1 lead created via Free Assessment regression: name='TEST_RevealFix_QA', phone='9999000111'. Cleanable by TEST_ prefix.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The reveal-on-scroll bug is fully fixed. Two redundant safety layers in place: (a) Layout.jsx useReveal re-runs on every pathname change, immediately force-shows in-viewport reveals, attaches a fresh IntersectionObserver, and has a 1.5s setTimeout to force-show stragglers; (b) index.css .reveal has a CSS-only fallback @keyframes revealFallback with 2s delay that forces opacity:1 even if JS observer never fires. If a future regression appears where any section is blank, FIRST check that the offending element actually carries className 'reveal' and that index.css revealFallback animation is intact. The .reveal counts per route are: / = 20, /about = 6, /services = 6, /membership = 4, /classes = 4, /trainers = 2, /success = 5, /faq = 2, /contact = 4 — use these as canaries.",
+  "rca of the issue": "ROOT CAUSE: Layout.jsx's useReveal hook attached an IntersectionObserver only once on Layout mount. Because Layout is the persistent wrapper for the SPA, new .reveal nodes rendered on subsequent route changes were never observed and stayed at opacity:0 (the base .reveal style). Symptom: pages displayed only the hero/heading (which often had no .reveal class) and everything below was an invisible block. REPRODUCTION (pre-fix): hard-load / → click any nav link → page shows only hero, middle is blank black space. MITIGATION (verified): (1) useReveal now depends on useLocation().pathname, so the effect re-runs on every route change, re-querying for all .reveal:not(.in-view) elements; (2) it eagerly marks any reveal that's already inside the viewport as .in-view (covers above-the-fold content that may miss the IO threshold under instant scrollTo); (3) a 1.5s setTimeout sweeps any leftovers; (4) index.css adds @keyframes revealFallback with a 2s delay as a JS-independent CSS safety net. Verified across all 9 routes, mobile + desktop, hard-load + SPA navigation, and a fast-click stress test — zero stuck-hidden elements observed."
+}

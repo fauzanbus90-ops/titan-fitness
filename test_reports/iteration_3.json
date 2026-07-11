@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 3 multi-page restructure E2E PASSED. Backend: 6/6 new pytest tests in /app/backend/tests/test_iter3.py + 26/26 regression in test_admin.py (32 total). Verified POST /api/leads accepts landing_page (verified '/' and '/contact') + utm_* fields and persists them to /api/admin/leads. POST /api/track/whatsapp-click saves a lead with source='whatsapp_click', name='WhatsApp visitor', landing_page; empty body succeeds. GET /api/admin/integrations returns email block (provider='resend', enabled=false) + 4 webhooks (n8n, google_sheets, whatsapp_automation, ai_calling) all enabled=false because env vars empty, url_preview=null, env_key present, payload_shape included; 401 when unauthenticated. Frontend: all 9 public routes (/, /about, /services, /membership, /classes, /trainers, /success, /faq, /contact) return 200 and render navbar + app-root + page-specific section-* data-testids. SPA nav verified: clicking nav-link-About from / (after scrolling to y=2000) lands on /about with scrollY=0 (ScrollToTop OK). Home is slim: exactly 6 testimonial-card-*, 6 faq-item-*, 6 service-card-* and all 5 Learn More CTAs present (services-cta-learnmore, testimonials-cta-learnmore, faq-cta-learnmore, success-cta-learnmore, about-cta-learnmore). Membership: 4 pricing-cta-* tiers present; clicking pricing-cta-standard navigates to /contact#trial and section-assessment renders. WhatsApp float real-click test: pre-count=4, post-click count=5, latest item source=whatsapp_click landing_page=/services intent=floating_button (delta=1). Admin Integrations tab: admin-integrations container loads; 4 webhook cards (integration-n8n/google_sheets/whatsapp_automation/ai_calling) + email card all show 'Off'; all 5 env-key labels (RESEND_API_KEY + 4 webhook URL keys) visible. Email card was missing outer data-testid — added data-testid='integration-email' as a minor testability fix. No console pageerrors observed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter3.py",
+    "/app/backend/tests/test_admin.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/iter3_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "WhatsAppFloat fires axios.post in onClick BEFORE returning, but the link has target='_blank' — the request is sent but never awaited and the user's click also triggers navigation in a new tab. On very slow connections the POST could be cancelled by browser when the original tab is unloaded if there were a navigation in same tab. Currently safe because target=_blank, but consider sendBeacon for guaranteed delivery on same-tab WhatsApp open in future.",
+    "server.py /api/track/whatsapp-click stores ip = request.client.host — direct connection IP only; behind ingress this will always be the cluster proxy. Consider reading X-Forwarded-For for true client IP.",
+    "/api/admin/integrations leaks SENDER_EMAIL + NOTIFY_EMAIL even when disabled — acceptable since these aren't secrets, but flag if NOTIFY_EMAIL ever becomes PII-sensitive.",
+    "AdminDashboard.jsx email card was missing data-testid on the outer card (only had inner -status badge testid). Added data-testid='integration-email' so QA can assert all 5 cards uniformly.",
+    "WhatsAppClick model has no required field — totally anonymous click is accepted (verified by sending {} → 200). This is by design for tracking but means open POST anyone-can-spam. Consider lightweight rate limit by IP.",
+    "fan_out_to_integrations opens a fresh httpx.AsyncClient per call — fine at low volume, but use a shared module-level client for production to reuse keep-alive connections.",
+    "Iter-2 advisory items (lexical date_to filter on /api/admin/leads, JWT_SECRET default, login rate limiting, axios full-reload redirect, AdminDashboard window.confirm delete, phone normalization) still apply — see iteration_2.json for details. None are regressions; tracked here only so they aren't forgotten."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter3.py",
+    "/app/frontend/src/pages/AdminDashboard.jsx"
+  ],
+  "success_rate": {"backend": "100% (32/32 — 6 new + 26 regression)", "frontend": "100% (9 routes + SPA nav + slim CTAs + pricing CTAs + WhatsApp tracking + Integrations tab)"},
+  "test_credentials": "Admin: mrfauzan9060@gmail.com / TitanAdmin@2025 — verified working.",
+  "seed_data_creation": "TEST_LP_Contact_*, TEST_LP_Root_* leads + 1 WhatsApp visitor record from real button click on /services. All identifiable by TEST_ prefix or source='whatsapp_click'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All iteration-3 features (multi-page SPA, landing_page enrichment, /api/track/whatsapp-click, /api/admin/integrations, Integrations admin tab) are fully verified. Tests are in /app/backend/tests/test_iter3.py (run with `pytest backend/tests/test_iter3.py -v`). All env vars (RESEND_API_KEY, N8N_WEBHOOK_URL, GOOGLE_SHEETS_WEBHOOK_URL, WHATSAPP_AUTOMATION_WEBHOOK_URL, AI_CALLING_WEBHOOK_URL) are intentionally empty — when user populates any of them, retest by (a) GET /api/admin/integrations should show enabled=true + url_preview, (b) create a lead and confirm webhook fires (check backend log for 'Webhook delivered to <name>'). The admin Integrations tab is now consistently labeled with data-testid='integration-email' (added in this iteration) + integration-n8n/google_sheets/whatsapp_automation/ai_calling for the 4 webhooks.",
+  "rca of the issue": "No bugs found. Single minor testability fix applied (added data-testid='integration-email' to the Email Alerts admin card). All other behaviors validated against the review checklist."
+}

@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 2: Comprehensive E2E test of JWT admin auth + admin dashboard + graceful email no-op. Backend: 26/26 pytest tests passed in 7s covering /api/auth/login (success, wrong pwd, wrong email), /api/auth/me (with/without/invalid token), /api/admin/stats (auth+unauth), /api/admin/leads (list, filters source/status/q/date), PATCH (invalid status→400, non-existent→404, status update changes updated_at), DELETE (success + 404 on re-delete), CSV export (auth+unauth, proper headers/content-disposition), /api/admin/chats list+detail. Email graceful no-op verified: backend logged 'RESEND_API_KEY not set; skipping email notification for lead <id>' for every lead created, NO exceptions raised, lead count incremented correctly. Frontend: 14/14 admin UI checks passed — /admin without token redirects to /admin/login, wrong creds shows error toast ('Invalid email or password'), valid login navigates to /admin, 4 stat cards (admin-stats), 13 leads rendered in admin-leads-table, search filter narrows results (13→7 for 'TEST_'), lead-detail-dialog opens with WhatsApp wa.me/<digits> href, [data-testid=set-status-contacted] click flips badge to Contacted, Chat tab loads admin-chats-list (4 sessions), chat-detail-dialog opens with transcript, Export CSV triggers download (titan-leads-2026-06-29.csv), admin-logout clears localStorage 'titan_admin_token' and redirects to /admin/login, invalid token in localStorage → axios 401 interceptor redirects to /admin/login. Public-site regression also passed (Hero/Pricing/FAQ/assessment-form/chatbot-toggle all present). The chatbot toggle (bottom-24 right-6 z-[60]) now clears the 'Made with Emergent' badge per iteration 1 fix.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_admin.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/iter2_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py /api/admin/leads/export: filename uses datetime.now() with no tz → minor, but inconsistent with everything else using UTC iso. Cosmetic.",
+    "server.py admin_list_leads date_to filter expects ISO string; frontend appends 'T23:59:59' before send — works because created_at is stored as ISO string with timezone, but a lexical $lte over '2026-06-29T23:59:59' will not match '2026-06-29T23:59:59.123456+00:00' (millis+tz come after). Recommend storing created_at as BSON date OR documenting that date_to should be exclusive next-day. Not breaking, but a subtle bug if user filters strictly by 'today'.",
+    "server.py admin_stats today_leads compares created_at to today's 'YYYY-MM-DD' prefix via $gte string compare — this works because ISO strings sort lexicographically, but is fragile if iso format ever changes. Consider using ISODate for created_at.",
+    "JWT_SECRET default 'change-me' in code — env override is present and strong, but make this required (raise on startup if empty) to prevent silent insecure deployment.",
+    "axios interceptor in /app/frontend/src/lib/auth.js uses window.location.href to redirect — causes full page reload. Acceptable here, but react-router navigate would be smoother.",
+    "AdminDashboard.jsx delete uses window.confirm() — works, but a shadcn AlertDialog would be more on-brand.",
+    "Lead model: phone is a free-form str. Consider Pydantic validator to normalize +91/digits before persisting to avoid messy wa.me hrefs (some leads might have spaces).",
+    "No rate limiting on /api/auth/login — brute-force protection (account lockout / IP throttle) is missing. Recommended for production.",
+    "/api/auth/login does not set httpOnly cookies; uses bearer token in localStorage which is XSS-readable. For an admin console this is risky. Consider httpOnly cookie + CSRF token, OR at minimum CSP headers.",
+    "AdminDashboard.jsx loadLeads is triggered on every filters change (debounced 0 ms) — typing in search fires a request per keystroke. Add a 300ms debounce."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_admin.py"
+  ],
+  "success_rate": {"backend": "100% (26/26)", "frontend": "100% (14/14 admin flows + public regression)"},
+  "test_credentials": "Admin: mrfauzan9060@gmail.com / TitanAdmin@2025 — verified working via both /api/auth/login and /admin/login UI.",
+  "seed_data_creation": "Created several TEST_ prefixed leads (TEST_EmailNoop User, TEST_Mutate, TEST_Src, TEST_Search_*) and 1 chat session (adm-test-*). All safely identifiable by TEST_ prefix.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 2 is fully green. All 26 backend tests + 14 frontend admin checks pass. Test file: /app/backend/tests/test_admin.py (admin/auth) plus /app/backend/tests/backend_test.py (iteration-1 leads/chat). Admin credentials are in /app/memory/test_credentials.md. Email notification (Resend) is in graceful no-op mode because RESEND_API_KEY is empty — when user populates it, retest notify_new_lead by creating a lead and checking that resend.Emails.send is called (mock or real). The code review comments above are advisory; the only one that could become a real bug is the lexical date_to filter (minor). The 'Made with Emergent' overlap from iteration 1 is RESOLVED — chatbot toggle is at bottom-24 right-6 z-[60].",
+  "rca of the issue": "No bugs found. Email graceful no-op was the primary risk area; verified by (a) reading /api/leads response is 200 with empty RESEND_API_KEY, (b) admin leads count increments by exactly 1, (c) backend log shows the exact info-level message 'RESEND_API_KEY not set; skipping email notification for lead <uuid>' with no traceback, (d) asyncio.create_task wraps notify_new_lead so even if it threw, the request would still succeed — defense in depth."
+}
